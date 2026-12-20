@@ -14,8 +14,8 @@ use Symfony\Component\Validator\Exception\UnexpectedValueException;
 
 /**
  * Applies the rules of Sylius' AddingEligibleProductVariantToCartValidator, which guards the API's add to cart, in its
- * order, apart from its stock check. A line without a variant is left to the variant field, which refuses an unknown
- * product number itself
+ * order, apart from its stock check. The variant field refuses an unknown variant code itself, and this constraint
+ * leaves a line without a variant alone
  */
 final class QuickOrderItemEligibilityValidator extends ConstraintValidator
 {

@@ -52,7 +52,7 @@ final class QuickOrderTypeTest extends TypeTestCase
     /**
      * @test
      */
-    public function it_refuses_a_line_whose_product_cannot_be_ordered_on_its_product_number_field(): void
+    public function it_refuses_a_line_whose_product_cannot_be_ordered_on_its_variant_field(): void
     {
         $form = $this->submit(['ENABLED', 'DISABLED']);
 
@@ -100,14 +100,14 @@ final class QuickOrderTypeTest extends TypeTestCase
     }
 
     /**
-     * @param list<string> $productNumbers
+     * @param list<string> $codes
      */
-    private function submit(array $productNumbers): FormInterface
+    private function submit(array $codes): FormInterface
     {
         $form = $this->factory->create(QuickOrderType::class, new QuickOrder());
         $form->submit(['items' => array_map(
-            static fn (string $productNumber): array => ['quantity' => '1', 'variant' => $productNumber],
-            $productNumbers,
+            static fn (string $code): array => ['quantity' => '1', 'variant' => $code],
+            $codes,
         )]);
 
         return $form;

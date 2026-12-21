@@ -12,6 +12,7 @@
         "doctrine/collections": "^1.6",
         "doctrine/persistence": "^2.0 || ^3.0",
         "setono/doctrine-orm-trait": "^1.2",
+        "sylius/channel": "^1.0",
         "sylius/core": "^1.0",
         "sylius/core-bundle": "^1.0",
         "sylius/order": "^1.0",
@@ -23,6 +24,7 @@
         "symfony/http-foundation": "^5.4 || ^6.4 || ^7.0",
         "symfony/http-kernel": "^5.4 || ^6.4 || ^7.0",
         "symfony/options-resolver": "^5.4 || ^6.4 || ^7.0",
+        "symfony/validator": "^5.4 || ^6.4 || ^7.0",
         "webmozart/assert": "^1.11"
     },
     "require-dev": {

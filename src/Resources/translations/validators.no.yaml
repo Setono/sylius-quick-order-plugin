@@ -1,0 +1,3 @@
+setono_sylius_quick_order:
+    quick_order_item:
+        not_eligible: Dette produktet kan ikke bestilles.

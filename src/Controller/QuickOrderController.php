@@ -44,6 +44,12 @@ final class QuickOrderController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($quickOrder->getItems()->isEmpty()) {
+                $this->addFlash('error', 'setono_sylius_quick_order.no_products_added_to_cart');
+
+                return $this->redirectToRoute('setono_sylius_quick_order_shop_quick_order_index');
+            }
+
             $cart = $this->cartContext->getCart();
 
             foreach ($quickOrder->getItems() as $item) {

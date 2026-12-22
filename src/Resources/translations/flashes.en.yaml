@@ -1,2 +1,3 @@
 setono_sylius_quick_order:
     products_added_to_cart: The products were added to your cart
+    no_products_added_to_cart: No products were added to your cart. Enter a SKU on at least one line.

@@ -55,7 +55,10 @@ final class QuickOrderController extends AbstractController
             foreach ($quickOrder->getItems() as $item) {
                 $cartItem = $this->createCartItem($item->getVariant());
 
-                $this->orderItemQuantityModifier->modify($cartItem, $item->getQuantity());
+                $quantity = $item->getQuantity();
+                Assert::notNull($quantity);
+
+                $this->orderItemQuantityModifier->modify($cartItem, $quantity);
                 $this->orderModifier->addToOrder($cart, $cartItem);
             }
 

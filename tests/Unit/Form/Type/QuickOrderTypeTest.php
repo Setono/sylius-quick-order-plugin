@@ -131,6 +131,44 @@ final class QuickOrderTypeTest extends TypeTestCase
         self::assertCount(1, $this->variantErrors($form, 1));
     }
 
+    /**
+     * @test
+     *
+     * @dataProvider provideRefusedQuantities
+     */
+    public function it_refuses_a_quantity_below_one_or_none_on_its_line(string $quantity, string $message): void
+    {
+        $form = $this->submitLines([
+            ['quantity' => '1', 'variant' => 'ENABLED'],
+            ['quantity' => $quantity, 'variant' => 'ENABLED'],
+        ]);
+
+        self::assertFalse($form->isValid());
+        self::assertSame([], $this->quantityErrors($form, 0));
+        self::assertSame([$message], $this->quantityErrors($form, 1));
+        self::assertSame([], $this->variantErrors($form, 1));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideRefusedQuantities(): iterable
+    {
+        yield 'zero' => ['0', 'sylius.order_item.quantity.min'];
+        yield 'negative' => ['-3', 'sylius.order_item.quantity.min'];
+        yield 'blank' => ['', 'sylius.order_item.quantity.not_blank'];
+    }
+
+    /**
+     * @test
+     */
+    public function it_accepts_a_quantity_of_one(): void
+    {
+        $form = $this->submitLines([['quantity' => '1', 'variant' => 'ENABLED']]);
+
+        self::assertTrue($form->isValid());
+    }
+
     protected function getExtensions(): array
     {
         $repository = $this->createStub(ProductVariantRepositoryInterface::class);
@@ -185,6 +223,19 @@ final class QuickOrderTypeTest extends TypeTestCase
     {
         $messages = [];
         foreach ($form->get('items')->get((string) $line)->get('variant')->getErrors() as $error) {
+            $messages[] = $error->getMessageTemplate();
+        }
+
+        return $messages;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function quantityErrors(FormInterface $form, int $line): array
+    {
+        $messages = [];
+        foreach ($form->get('items')->get((string) $line)->get('quantity')->getErrors() as $error) {
             $messages[] = $error->getMessageTemplate();
         }
 

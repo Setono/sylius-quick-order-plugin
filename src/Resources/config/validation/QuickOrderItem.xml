@@ -5,5 +5,14 @@
                     xsi:schemaLocation="http://symfony.com/schema/dic/constraint-mapping http://symfony.com/schema/dic/services/constraint-mapping-1.0.xsd">
     <class name="Setono\SyliusQuickOrderPlugin\Controller\Command\QuickOrderItem">
         <constraint name="Setono\SyliusQuickOrderPlugin\Validator\Constraints\QuickOrderItemEligibility"/>
+        <property name="quantity">
+            <constraint name="NotBlank">
+                <option name="message">sylius.order_item.quantity.not_blank</option>
+            </constraint>
+            <constraint name="Range">
+                <option name="min">1</option>
+                <option name="minMessage">sylius.order_item.quantity.min</option>
+            </constraint>
+        </property>
     </class>
 </constraint-mapping>

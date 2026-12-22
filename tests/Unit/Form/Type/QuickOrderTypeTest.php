@@ -74,6 +74,63 @@ final class QuickOrderTypeTest extends TypeTestCase
         self::assertTrue($form->isValid());
     }
 
+    /**
+     * @test
+     */
+    public function it_ignores_a_line_without_a_sku_and_keeps_the_other_lines(): void
+    {
+        $form = $this->submitLines([
+            ['quantity' => '1', 'variant' => ''],
+            ['quantity' => '2', 'variant' => 'ENABLED'],
+            ['quantity' => '1', 'variant' => '   '],
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertSame([1], array_keys($form->get('items')->all()));
+
+        $quickOrder = $form->getData();
+        self::assertInstanceOf(QuickOrder::class, $quickOrder);
+
+        $items = $quickOrder->getItems()->getValues();
+        self::assertCount(1, $items);
+        self::assertSame($this->variants['ENABLED'], $items[0]->getVariant());
+        self::assertSame(2, $items[0]->getQuantity());
+    }
+
+    /**
+     * @test
+     */
+    public function it_ignores_a_line_without_a_sku_whatever_its_quantity_holds(): void
+    {
+        $form = $this->submitLines([
+            ['quantity' => '', 'variant' => ''],
+            ['quantity' => '0'],
+            ['quantity' => 'abc', 'variant' => null],
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertCount(0, $form->getErrors(true));
+
+        $quickOrder = $form->getData();
+        self::assertInstanceOf(QuickOrder::class, $quickOrder);
+        self::assertCount(0, $quickOrder->getItems());
+    }
+
+    /**
+     * @test
+     */
+    public function it_still_refuses_an_unknown_sku_on_its_line(): void
+    {
+        $form = $this->submitLines([
+            ['quantity' => '1', 'variant' => 'ENABLED'],
+            ['quantity' => '1', 'variant' => 'UNKNOWN'],
+        ]);
+
+        self::assertFalse($form->isValid());
+        self::assertCount(0, $this->variantErrors($form, 0));
+        self::assertCount(1, $this->variantErrors($form, 1));
+    }
+
     protected function getExtensions(): array
     {
         $repository = $this->createStub(ProductVariantRepositoryInterface::class);
@@ -104,11 +161,19 @@ final class QuickOrderTypeTest extends TypeTestCase
      */
     private function submit(array $codes): FormInterface
     {
-        $form = $this->factory->create(QuickOrderType::class, new QuickOrder());
-        $form->submit(['items' => array_map(
+        return $this->submitLines(array_map(
             static fn (string $code): array => ['quantity' => '1', 'variant' => $code],
             $codes,
-        )]);
+        ));
+    }
+
+    /**
+     * @param list<array<string, string|null>> $lines
+     */
+    private function submitLines(array $lines): FormInterface
+    {
+        $form = $this->factory->create(QuickOrderType::class, new QuickOrder());
+        $form->submit(['items' => $lines]);
 
         return $form;
     }

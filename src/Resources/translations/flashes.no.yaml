@@ -1,2 +1,3 @@
 setono_sylius_quick_order:
     products_added_to_cart: Produktene ble lagt i handlekurven
+    no_products_added_to_cart: Ingen produkter ble lagt i handlekurven. Skriv inn et varenummer på minst én linje.

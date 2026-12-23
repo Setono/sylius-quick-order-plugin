@@ -92,6 +92,47 @@ final class QuickOrderFormTest extends TypeTestCase
     }
 
     /**
+     * @test
+     *
+     * @dataProvider provideRefusedSubmitsWithoutLines
+     *
+     * @param array<string, mixed> $submitted
+     */
+    public function it_renders_a_refused_form_without_lines(array $submitted): void
+    {
+        $quickOrder = new QuickOrder();
+        $quickOrder->addItem(new QuickOrderItem());
+
+        $form = $this->factory->create(QuickOrderType::class, $quickOrder);
+        $form->submit($submitted);
+
+        self::assertFalse($form->isValid());
+        self::assertCount(0, $form->get('items'));
+
+        $html = $this->twig()->render('@SetonoSyliusQuickOrderPlugin/shop/quick_order/_quick_order_form.html.twig', [
+            'form' => $form->createView(),
+        ]);
+
+        self::assertStringContainsString('The CSRF token is invalid. Please try to resubmit the form.', $html);
+        self::assertMatchesRegularExpression('#<tbody>\s*</tbody>#', $html);
+        // the page's script adds lines from the prototype
+        self::assertMatchesRegularExpression('/<table[^>]* data-index="0" data-prototype="[^"]*__name__/', $html);
+        // form_end must not render the collection again: with it comes its prototype, which Sylius' form theme
+        // renders a second time and Twig refuses ("Field "__name__" has already been rendered")
+        self::assertStringNotContainsString('id="setono_sylius_quick_order__quick_order_items"', $html);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function provideRefusedSubmitsWithoutLines(): iterable
+    {
+        // what the page's script posts when every line was blank and the form token has expired
+        yield 'no lines' => [['_token' => 'expired']];
+        yield 'only lines without a SKU' => [['items' => [['quantity' => '1', 'variant' => '']], '_token' => 'expired']];
+    }
+
+    /**
      * The plugin's templates and form theme after Symfony's default one, and the plugin's routes
      */
     private function twig(): Environment

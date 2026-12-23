@@ -11,6 +11,8 @@
         </thead>
         <tbody>
             {{ include('@SetonoSyliusQuickOrderPlugin/shop/quick_order/_items.html.twig') }}
+            {#- without a line nothing marks the collection as rendered, and form_end would render it again with its prototype -#}
+            {% do form.items.setRendered %}
         </tbody>
     </table>
 
